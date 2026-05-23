@@ -10,7 +10,9 @@ import SwiftData
 
 @main
 struct swiftTestApp: App {
-    var sharedModelContainer: ModelContainer = {
+    @State private var showsSplash = true
+
+    private let sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
         ])
@@ -25,7 +27,21 @@ struct swiftTestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                ContentView()
+
+                if showsSplash {
+                    SplashView()
+                        .transition(.opacity.combined(with: .scale(scale: 1.008)))
+                }
+            }
+            .task {
+                guard showsSplash else { return }
+                try? await Task.sleep(for: .seconds(1.32))
+                withAnimation(.easeInOut(duration: 0.5)) {
+                    showsSplash = false
+                }
+            }
         }
         .modelContainer(sharedModelContainer)
     }
